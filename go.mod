@@ -93,4 +93,4 @@ require (
 	gopkg.in/warnings.v0 v0.1.2 // indirect
 )
 
-replace go.digitalxero.dev/go-msi => github.com/dihedron/go-msi v0.5.6-0.20261128153917-26cc3de2dad6
+replace go.digitalxero.dev/go-msi => github.com/dihedron/go-msi v0.5.6-0.20261128202924-af7611a3c29f
