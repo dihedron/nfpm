@@ -1,0 +1,33 @@
+name: ci-msi
+on:
+  push:
+    branches: ["ci/**"]
+permissions:
+  contents: read
+jobs:
+  msi-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+      - uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2.2.0
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: task acceptance:windows:package:msi
+      - run: dotnet tool install wix --version 5.0.2 --tool-path ./dist/wix --allow-roll-forward
+      - shell: pwsh
+        run: |
+          foreach ($arch in @('amd64', '386', 'arm64')) {
+              ./dist/wix/wix.exe msi validate "./dist/migrate-new-$arch.msi"
+              if ($LASTEXITCODE -ne 0) { throw "Validating the $arch package failed" }
+          }
+      - run: task acceptance:windows:install:msi
+      - run: task acceptance:windows:install:msi:per-user
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: logs
+          path: dist/*.log
+          retention-days: 3
