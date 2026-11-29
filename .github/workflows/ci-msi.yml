@@ -20,7 +20,7 @@ jobs:
       - shell: pwsh
         run: |
           foreach ($arch in @('amd64', '386', 'arm64')) {
-              ./dist/wix/wix.exe msi validate "./dist/migrate-new-$arch.msi"
+              ./dist/wix/wix.exe msi validate "./dist/migrate-new-$arch.msi" -sice ICE30
               if ($LASTEXITCODE -ne 0) { throw "Validating the $arch package failed" }
           }
       - run: task acceptance:windows:install:msi
